@@ -1,0 +1,53 @@
+item,section,topic,asks (paraphrased),status,where / to do
+1,Title,Title,"Study type, population, outcome",write,e.g. 'External validation of an AKI prediction model in 2 ICUs'
+2,Abstract,Abstract,Follow TRIPOD+AI for Abstracts,write,Use the separate abstract checklist
+3a,Introduction,Background,"Context, rationale, existing models",write,"Verified refs: Song 2020, Vagliano 2022, Zimmerman 2019, Hourani 2026, Tomasev 2019 Nature 572:116, Koyner 2018 Crit Care Med 46:1070"
+3b,Introduction,Background,"Target population, purpose, care pathway, users",write,"Adult ICU, prediction at hour 12, ICU clinicians"
+3c,Introduction,Background,Known health inequalities,write,Men higher hospital AKI risk incl. ICU (Neugarten 2018 BMC Nephrol 19:314); AKI common at 75+ (Stille 2022 J Nephrol 35:2237); higher in Black patients (Hassan 2022 J Clin Med 11:5822) but race not in data: limitation
+4,Introduction,Objectives,"Development, evaluation or both",write,"Both: develop in one hospital, evaluate in the other, both directions"
+5a,Methods,Data,"Data sources, representativeness",done,"Cell 1, Cell 3: PhysioNet/CinC 2019 (Reyna 2020), CC BY 4.0"
+5b,Methods,Data,Dates of accrual and follow-up,write,Reyna 2020: collected 'over the past decade'; no calendar years published: say so
+6a,Methods,Participants,"Setting, number and location of centres",write,"Reyna 2020: A = Beth Israel Deaconess Medical Center, B = Emory University Hospital (US ICUs)"
+6b,Methods,Participants,Eligibility criteria,done,"Cell 9 (adults, data in h1-12, stay > 12 h, no AKI by h12, followed)"
+6c,Methods,Participants,Treatments and how handled,write,No treatment data in the files; state as limitation
+7,Methods,Data preparation,"Pre-processing, quality checks, by group",done,"Cells 5, 7, 15 (ranges, units); Cell 14 testing patterns"
+8a,Methods,Outcome,"Outcome, horizon, how and why",done,Cell 8: KDIGO creatinine rule; onset hours 13-36
+8b,Methods,Outcome,Assessor qualifications if subjective,n/a,Outcome computed by code from lab values
+8c,Methods,Outcome,Blinding of outcome assessment,n/a,"Algorithmic label, same rule for everyone"
+9a,Methods,Predictors,How predictors were chosen,done,"Cell 16; exclusions looked at both hospitals (audit 3, checked in Cell 20 S3): disclose"
+9b,Methods,Predictors,Define predictors and timing,done,"Cell 16: hours 1-12 only, leakage check prints 12"
+9c,Methods,Predictors,Assessor qualifications if subjective,n/a,Routine vitals and labs
+10,Methods,Sample size,"How size was set, why sufficient",done,Cell 26: precision targets (Riley 2021 Stat Med 40:4230 approach) vs achieved CI widths
+11,Methods,Missing data,How missing data were handled,done,"Cells 3, 14; median impute (LR), native NaN handling (GBM), tested flags"
+12a,Methods,Analytical methods,Data use and partitioning,done,"Cell 17: train in one hospital, test in the other, both directions"
+12b,Methods,Analytical methods,"Predictor handling (form, scaling)",done,"Cell 17: cap at train 1st/99th pct, scale (LR); none needed for GBM"
+12c,Methods,Analytical methods,"Model type, building, tuning, internal validation",done,"Cells 17, 24 (5-fold CV tuning check in training hospital)"
+12d,Methods,Analytical methods,Heterogeneity across clusters,done,"Two hospitals, both directions (Cells 17-24)"
+12e,Methods,Analytical methods,"Performance measures and plots, rationale",done,"Cells 17-19, 24: AUROC, CITL, slope, Brier, net benefit"
+12f,Methods,Analytical methods,Model updating,done,"Cell 18 (logistic recalibration), Cell 21 (sample size for it)"
+12g,Methods,Analytical methods,How predictions were calculated in evaluation,done,Cells 17-18
+13,Methods,Class imbalance,"Imbalance methods, if used",n/a,None used (AKI 12.4%); state this
+14,Methods,Fairness,Approach to fairness,done,"Cell 23: age, sex, ICU type"
+15,Methods,Model output,"Output type, thresholds",done,Risk probability; 10-30% range agreed in the plan (Cell 19)
+16,Methods,Training vs evaluation,Differences between development and evaluation data,done,"Cells 3-4 (testing differs), Table 1 SMD (this cell)"
+17,Methods,Ethical approval,"Ethics body, consent or waiver",write,Reyna 2020: collected with IRB approval and de-identified; public CC BY 4.0; no new approval needed
+18a,Open science,Funding,Funding and funder role,write,None
+18b,Open science,Conflicts of interest,Declare conflicts,write,None
+18c,Open science,Protocol,"Where protocol is, or none",gap,Plan exists but is not public: post it with its date; disclose rule change (audit 9)
+18d,Open science,Registration,Registration or not registered,write,Not registered; say so
+18e,Open science,Data sharing,Data availability,write,"PhysioNet/CinC 2019, open access"
+18f,Open science,Code sharing,Code availability,gap,Set up the GitHub repo and link it
+19,PPI,Patient and public involvement,PPI or state none,write,None; say so
+20a,Results,Participants,"Participant flow, outcome counts",done,Cell 9 counts; draw a flow diagram for the paper
+20b,Results,Participants,Characteristics by setting,done,Table 1 (this cell)
+20c,Results,Participants,Compare predictors and outcome with development data,done,Table 1 SMD column (this cell)
+21,Results,Model development,Participants and events per analysis,done,Tables 1-5 report n and AKI for each analysis
+22,Results,Model specification,"Full model (formula, code or API)",gap,GBM has no formula: share code plus the saved model files
+23a,Results,Model performance,"Performance with CIs, incl. subgroups",done,"Table 2 (Cell 24), Table 5 (Cell 23)"
+23b,Results,Model performance,Heterogeneity across clusters,done,Table 2: both directions side by side
+24,Results,Model updating,Results of updating,done,"Cell 18, Table 4 (Cell 21)"
+25,Discussion,Interpretation,"Interpret results incl. fairness, vs other studies",write,Use Tables 2-5; Surgical ICU result (Cell 23)
+26,Discussion,Limitations,Limitations and their effect,write,Audit items 1-9 in docs/review_method_and_gaps.md
+27a,Discussion,Usability,Handling poor or missing inputs in use,write,GBM accepts missing values; Cell 14 shows testing differs by hospital
+27b,Discussion,Usability,User interaction and expertise needed,write,Alert at a chosen threshold; needs local recalibration (Cell 21)
+27c,Discussion,Usability,Next steps for applicability,write,Prospective test; urine output; more hospitals

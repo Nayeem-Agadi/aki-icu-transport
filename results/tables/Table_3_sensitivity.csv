@@ -1,0 +1,11 @@
+scenario,direction,n,aki_%,AUROC_creat,AUROC_GBM,gain,gain_lo,gain_hi
+S0 Main analysis,A→B,24648,12.378,0.767,0.797,0.031,0.021,0.039
+S0 Main analysis,B→A,24648,12.378,0.723,0.777,0.054,0.044,0.064
+S1 Only patients with creatinine tested in 13-36 h,A→B,22931,13.305,0.76,0.796,0.036,0.027,0.046
+S1 Only patients with creatinine tested in 13-36 h,B→A,22931,13.305,0.724,0.782,0.058,0.049,0.067
+S2 Without the 'was tested' flags,A→B,24648,12.378,0.767,0.797,0.031,0.021,0.039
+S2 Without the 'was tested' flags,B→A,24648,12.378,0.723,0.777,0.054,0.044,0.064
+S3 Add the hospital-specific tests back,A→B,24648,12.378,0.767,0.802,0.035,0.027,0.044
+S3 Add the hospital-specific tests back,B→A,24648,12.378,0.723,0.777,0.054,0.043,0.063
+S4 Keep early leavers as 'no AKI',A→B,38617,7.901,0.776,0.815,0.04,0.031,0.049
+S4 Keep early leavers as 'no AKI',B→A,38617,7.901,0.731,0.791,0.059,0.049,0.068

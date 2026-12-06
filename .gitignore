@@ -1,0 +1,10 @@
+# Data are not redistributed: download from PhysioNet
+data/
+physionet2019/
+*.psv
+*.zip
+# Local environment and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

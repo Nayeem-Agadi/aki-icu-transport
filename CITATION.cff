@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Transportability of machine-learning models for acute kidney injury in the ICU: code, analysis plan and fitted models"
+authors:
+  - family-names: Agadi
+    given-names: Nayeem
+license: MIT
+repository-code: "https://github.com/Nayeem-Agadi/aki-icu-transport"
+date-released: 2026-12-06
+keywords: [acute kidney injury, intensive care, external validation, calibration, clinical prediction model]

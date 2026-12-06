@@ -1,0 +1,19 @@
+analysis,direction,model,patients,events,incidence_%,mean_predicted_%,AUROC (95% CI),AUROC gain vs creatinine only,CITL,slope,O/E,Brier,"Brier, incidence shift","Brier, oracle"
+Stage >=2 AKI,A → B,Creatinine only,11796,409,3.47,4.89,0.850 (0.827 to 0.876),—,-0.648 (-0.843 to -0.487),0.557 (0.490 to 0.642),0.71 (0.65 to 0.77),0.0313,0.0314,0.0306
+Stage >=2 AKI,A → B,Spline LR,11796,409,3.47,4.66,0.880 (0.860 to 0.901),0.030 (0.013 to 0.046),-0.496 (-0.643 to -0.361),0.894 (0.842 to 0.951),0.74 (0.68 to 0.81),0.0258,0.0248,0.0245
+Stage >=2 AKI,A → B,Gradient boosting,11796,409,3.47,4.3,0.885 (0.865 to 0.906),0.034 (0.015 to 0.054),-0.373 (-0.519 to -0.241),0.864 (0.817 to 0.915),0.81 (0.74 to 0.87),0.025,0.024,0.0238
+Stage >=2 AKI,B → A,Creatinine only,12584,496,3.94,2.92,0.840 (0.816 to 0.866),—,0.336 (0.255 to 0.424),1.774 (1.632 to 1.943),1.35 (1.26 to 1.47),0.0328,0.0318,0.0296
+Stage >=2 AKI,B → A,Spline LR,12584,496,3.94,2.78,0.865 (0.843 to 0.887),0.025 (0.011 to 0.038),0.484 (0.392 to 0.583),1.131 (1.076 to 1.200),1.42 (1.33 to 1.51),0.0263,0.025,0.0248
+Stage >=2 AKI,B → A,Gradient boosting,12584,496,3.94,3.28,0.884 (0.863 to 0.903),0.044 (0.026 to 0.060),0.267 (0.178 to 0.366),1.078 (1.024 to 1.144),1.20 (1.13 to 1.29),0.0253,0.0248,0.0247
+S4a: main-cohort model applied to S4 population,A → B,Creatinine only,19093,1194,6.25,14.12,0.776 (0.762 to 0.789),—,-1.081 (-1.155 to -1.009),0.584 (0.536 to 0.647),0.44 (0.42 to 0.47),0.0673,0.0598,0.0573
+S4a: main-cohort model applied to S4 population,A → B,Spline LR,19093,1194,6.25,13.35,0.804 (0.789 to 0.816),0.028 (0.019 to 0.036),-1.052 (-1.116 to -0.983),0.810 (0.767 to 0.852),0.47 (0.45 to 0.49),0.0644,0.0539,0.0531
+S4a: main-cohort model applied to S4 population,A → B,Gradient boosting,19093,1194,6.25,12.19,0.806 (0.793 to 0.818),0.030 (0.021 to 0.039),-0.907 (-0.971 to -0.839),0.864 (0.823 to 0.905),0.51 (0.49 to 0.54),0.0609,0.0527,0.0523
+S4a: main-cohort model applied to S4 population,B → A,Creatinine only,19524,1857,9.51,9.65,0.731 (0.718 to 0.743),—,-0.017 (-0.066 to 0.031),1.250 (1.145 to 1.359),0.99 (0.94 to 1.03),0.0812,0.0812,0.0809
+S4a: main-cohort model applied to S4 population,B → A,Spline LR,19524,1857,9.51,9.24,0.779 (0.769 to 0.790),0.048 (0.038 to 0.058),0.036 (-0.020 to 0.086),1.021 (0.970 to 1.071),1.03 (0.98 to 1.07),0.0752,0.0752,0.0752
+S4a: main-cohort model applied to S4 population,B → A,Gradient boosting,19524,1857,9.51,9.57,0.788 (0.777 to 0.799),0.057 (0.048 to 0.066),-0.007 (-0.061 to 0.040),1.108 (1.056 to 1.155),0.99 (0.95 to 1.03),0.0742,0.0742,0.0741
+S4b: model trained and tested on S4 population,A → B,Creatinine only,19093,1194,6.25,9.81,0.776 (0.762 to 0.789),—,-0.571 (-0.642 to -0.505),0.662 (0.605 to 0.720),0.64 (0.60 to 0.67),0.0605,0.0588,0.0571
+S4b: model trained and tested on S4 population,A → B,Spline LR,19093,1194,6.25,9.41,0.805 (0.792 to 0.818),0.029 (0.019 to 0.038),-0.545 (-0.609 to -0.483),0.820 (0.775 to 0.863),0.66 (0.63 to 0.70),0.0565,0.0537,0.053
+S4b: model trained and tested on S4 population,A → B,Gradient boosting,19093,1194,6.25,8.23,0.815 (0.803 to 0.828),0.039 (0.031 to 0.048),-0.348 (-0.411 to -0.285),0.949 (0.903 to 0.993),0.76 (0.72 to 0.80),0.0534,0.0524,0.0523
+S4b: model trained and tested on S4 population,B → A,Creatinine only,19524,1857,9.51,6.3,0.731 (0.719 to 0.744),—,0.461 (0.411 to 0.507),1.266 (1.152 to 1.393),1.51 (1.45 to 1.57),0.0834,0.0816,0.0812
+S4b: model trained and tested on S4 population,B → A,Spline LR,19524,1857,9.51,6.45,0.783 (0.772 to 0.793),0.052 (0.042 to 0.061),0.472 (0.415 to 0.517),1.039 (0.985 to 1.091),1.48 (1.41 to 1.53),0.0772,0.0753,0.0753
+S4b: model trained and tested on S4 population,B → A,Gradient boosting,19524,1857,9.51,7.09,0.791 (0.779 to 0.802),0.059 (0.049 to 0.069),0.360 (0.308 to 0.406),1.041 (0.988 to 1.091),1.34 (1.29 to 1.39),0.0756,0.0743,0.0743

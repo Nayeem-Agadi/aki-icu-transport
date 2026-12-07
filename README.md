@@ -1,63 +1,113 @@
-# Does an ICU acute kidney injury model travel between hospitals?
+<div align="center">
 
-Predicting creatinine-defined acute kidney injury (AKI) in ICU hours 13 to 36 from the first 12 hours of data, with two-way external validation across two hospitals in a public dataset.
+# Does an ICU kidney-injury model survive a move to a new hospital?
 
-**Paper:** *Transportability of machine-learning models for acute kidney injury in the intensive care unit: a two-way external validation and local recalibration study.* Nayeem Agadi. Manuscript in preparation, 2026.
+**Two-way external validation and local recalibration of machine-learning models for acute kidney injury in intensive care**
 
-## Question
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![SHAP](https://img.shields.io/badge/SHAP-0.54-8A2BE2)](https://github.com/shap/shap)
+[![Reporting: TRIPOD+AI](https://img.shields.io/badge/reporting-TRIPOD%2BAI-2E7D32)](https://www.tripod-statement.org/)
+[![Data: PhysioNet](https://img.shields.io/badge/data-PhysioNet%202019-0B4F6C)](https://physionet.org/content/challenge-2019/1.0.0/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-At ICU hour 12, can routine vitals and labs predict who develops AKI (KDIGO creatinine criteria) in hours 13 to 36 better than creatinine alone? Does that hold when a model trained in one hospital is tested, untouched, in the other?
+*Transportability of machine-learning models for acute kidney injury in the intensive care unit: a two-way external validation and local recalibration study.*<br>
+Nayeem Agadi · manuscript in preparation, 2026
 
-## Data
+</div>
 
-- **Source:** PhysioNet/Computing in Cardiology Challenge 2019 training sets A and B (Reyna et al., *Crit Care Med* 2020). The two sets come from two US hospital systems. Hourly records, 40 clinical variables.
-- **Access:** open, no credentialing. Download `training_setA` and `training_setB` from <https://physionet.org/content/challenge-2019/1.0.0/>. **The data are not in this repository.**
-- **Cohort:** adults in the ICU for more than 12 hours with data in hours 1 to 12 and no AKI by hour 12. n = 24,648. Hospital A 12,771 (14.5% AKI), hospital B 11,877 (10.1% AKI).
-- **Outcome:** first KDIGO creatinine AKI (rise of at least 0.3 mg/dL within 48 h, or at least 1.5 times the lowest value in 7 days) in hours 13 to 36. Urine output and dialysis data are not available.
+---
 
-## Methods in brief
+## TL;DR
 
-- Features from hours 1 to 12 only: last, min, max, mean and count per variable, creatinine change, and "was tested" flags.
-- Three models:
-  - creatinine-only logistic regression (clinical baseline)
-  - logistic regression on all features
-  - histogram gradient boosting
-- Train on A and test on B, then train on B and test on A. The test hospital is never used for fitting or tuning.
-- Evaluation:
-  - AUROC, with a paired bootstrap for the gain over the creatinine-only model
-  - calibration (calibration-in-the-large, slope, Brier), as trained and after logistic recalibration on 500 local patients
-  - decision curves
-  - SHAP
-  - subgroups by age, sex and ICU type
-  - a recalibration sample-size curve
-  - sensitivity analyses
-  - TRIPOD+AI checklist
-- 1,000 bootstrap resamples for all final CIs.
+> A model trained in one hospital **ranks patients well** in another hospital, but its **risk numbers are wrong** there: too high in one direction, too low in the other. Fixing them with local data takes **about 1,000 to 2,000 local patients**, far more than the few hundred often used.
 
-## Main results (gradient boosting, external hospital, 95% CI)
+<p align="center">
+  <img src="docs/figures/c18_calibration.png" width="820" alt="Calibration curves of the gradient boosting model in the receiving hospital, as trained and after local recalibration, for both directions of transfer.">
+</p>
+<p align="center"><sub><b>Calibration in the receiving hospital.</b> Red: the model as trained. Green: after recalibration on 500 local patients. The dashed line is perfect calibration.</sub></p>
 
-| | A → B | B → A |
-|---|---|---|
-| AUROC | 0.797 (0.783 to 0.810) | 0.777 (0.766 to 0.789) |
-| AUROC gain vs creatinine only | +0.031 (0.021 to 0.041) | +0.054 (0.045 to 0.064) |
-| Calibration slope, as trained | 0.881 (0.832 to 0.931) | 1.095 (1.039 to 1.156) |
-| Calibration-in-the-large, as trained | −0.399 (−0.471 to −0.336) | +0.431 (0.378 to 0.485) |
-| Net benefit gain at 10–30% thresholds, per 100 patients | 1.01 (0.76 to 1.26) | 1.78 (1.56 to 2.00) |
+## Why this matters
 
-- **Discrimination:** gradient boosting beats creatinine alone in both directions. The margin is modest.
-- **Calibration:** risk is mis-calibrated in the new hospital as trained: over-predicted A → B and under-predicted B → A.
-- **Recalibration:** with up to 2,000 local patients, no sample size gave stable calibration in at least 95% of draws (Cell 21). A hospital adopting the model should expect to recalibrate on more local data than that.
-- **Subgroups:** surgical ICU patients have lower AUROC and under-predicted risk in both directions (Cell 23).
-- **Robustness:** the result survives four sensitivity analyses (Cell 20; see [AUDIT.md](AUDIT.md)).
-- **Supplementary analyses** (Cells 28 to 30, `notebooks/supplementary/`): a spline logistic regression performs close to gradient boosting; looser stability rules with Monte Carlo errors; net benefit by threshold; a stage ≥2 AKI outcome and the deployment (S4) population.
+Acute kidney injury (AKI) is common in intensive care and is linked to longer stays, dialysis and death. Many AKI prediction models have been published, but few are tested outside the hospital that built them. A hospital that adopts a model built elsewhere needs to know two things:
 
-Full tables: `results/tables/`. Figures: `results/figures/`.
+1. **Does it still rank patients correctly?** (discrimination)
+2. **Can its predicted risks be taken at face value?** (calibration) If not, how much local data does it take to fix them?
 
-## How to run
+This study answers both, in both directions, on open data that anyone can download.
 
-**Colab (as used for the analysis):** open `notebooks/aki_icu_transport.ipynb` in Google Colab. Zip `training_setA/` and `training_setB/` into `physionet2019.zip`, upload it when Cell 1 asks, then run all cells. The full run takes about 15 to 20 minutes.
+## Study design
 
-**Locally:**
+```mermaid
+flowchart LR
+    A["PhysioNet/CinC 2019<br/>2 US hospital systems<br/>40,336 ICU stays"] --> B["Eligible adults<br/>ICU > 12 h, no AKI by hour 12<br/>n = 24,648"]
+    B --> C["Features from<br/>ICU hours 1–12<br/>vitals, labs, test flags"]
+    C --> D["Train in hospital A"]
+    C --> E["Train in hospital B"]
+    D -- "applied unchanged" --> F["Test in hospital B"]
+    E -- "applied unchanged" --> G["Test in hospital A"]
+    F --> H["AUROC · calibration · net benefit<br/>SHAP · subgroups<br/>recalibration on 50–2,000 local patients"]
+    G --> H
+```
+
+<p align="center"><img src="docs/figures/c9_cohort_flow.png" width="820" alt="Study design and participant flow from 40,336 ICU stays to 24,648 eligible patients."></p>
+
+| | |
+|---|---|
+| **Prediction time** | ICU hour 12 |
+| **Outcome** | First KDIGO creatinine-defined AKI in hours 13 to 36 |
+| **Cohort** | 24,648 patients: hospital A 12,771 (14.5% AKI), hospital B 11,877 (10.1% AKI) |
+| **Models** | Creatinine-only logistic regression (clinical baseline) · penalised logistic regression · histogram gradient boosting |
+| **Validation** | Train on A → test on B, and train on B → test on A. The test hospital is never used for fitting or tuning |
+| **Uncertainty** | 1,000 bootstrap resamples for every confidence interval |
+| **Reporting** | TRIPOD+AI checklist ([`results/tables/TRIPODAI_checklist.csv`](results/tables/TRIPODAI_checklist.csv)) |
+
+## Key findings
+
+| Gradient boosting, external hospital (95% CI) | A → B | B → A |
+|---|:---:|:---:|
+| **AUROC** | 0.797 (0.783–0.810) | 0.777 (0.766–0.789) |
+| **AUROC gain over creatinine alone** | +0.031 (0.021–0.041) | +0.054 (0.045–0.064) |
+| **Calibration-in-the-large, as trained** | −0.399 (over-predicts) | +0.431 (under-predicts) |
+| **Calibration slope, as trained** | 0.881 (0.832–0.931) | 1.095 (1.039–1.156) |
+| **Net benefit gain at 10–30% thresholds, per 100 patients** | 1.01 (0.76–1.26) | 1.78 (1.56–2.00) |
+
+1. **Discrimination travels.** Gradient boosting beats creatinine alone in both directions. The margin is real but modest, and a spline logistic regression comes within 0.003 AUROC of it.
+2. **Calibration does not.** As trained, the model over-predicts risk in one hospital (observed/expected 0.76) and under-predicts in the other (1.39).
+3. **Recalibration needs more data than expected.** With 500 local patients, only 25–31% of recalibrations met a strict stability rule. Under a looser rule, 94–99% did with 2,000 patients.
+4. **Surgical ICU patients are a weak spot.** They have lower AUROC and under-predicted risk in both directions.
+5. **The result is robust.** The gain over creatinine holds in four sensitivity analyses, and the same calibration pattern appears for stage ≥2 AKI (AUROC 0.885 and 0.884).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/figures/c17_auroc.png" alt="External AUROC of each model in both directions."><br><sub><b>External AUROC</b> for each model and direction.</sub></td>
+<td width="50%"><img src="docs/figures/c19_decision_curve.png" alt="Decision curves for recalibrated gradient boosting and creatinine-only models."><br><sub><b>Decision curves.</b> Net benefit against treat-all and treat-none.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/figures/c21_recal_sample_size.png" alt="Recalibration stability by number of local patients."><br><sub><b>How many local patients?</b> Calibration after recalibration on 50 to 2,000 patients, 200 repetitions each.</sub></td>
+<td width="50%"><img src="docs/figures/c23_subgroups.png" alt="Subgroup forest plots by age, sex and ICU type."><br><sub><b>Subgroups.</b> AUROC and calibration by age, sex and ICU type.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/figures/c22_shap.png" alt="SHAP summary of the most important predictors."><br><sub><b>What drives predictions (SHAP).</b> The last creatinine value contributes most. Models trained in the two hospitals rely on largely the same predictors (rank correlation 0.86).</sub></td>
+</tr>
+</table>
+
+## What a hospital should take from this
+
+- **Expect to recalibrate.** A good AUROC from another hospital does not mean the risk numbers are right for your patients.
+- **Budget for 1,000 to 2,000 local patients** to update a model reliably, then keep monitoring calibration after go-live.
+- **Check subgroups.** Surgical ICU patients were consistently the hardest group here.
+
+## Reproduce it
+
+The data are open (no credentialing) but are **not** stored in this repository.
+
+1. Download `training_setA` and `training_setB` from [PhysioNet](https://physionet.org/content/challenge-2019/1.0.0/).
+2. Run it one of two ways.
+
+**Google Colab (as used for the analysis).** Open [`notebooks/aki_icu_transport.ipynb`](notebooks/aki_icu_transport.ipynb), zip both folders into `physionet2019.zip`, upload it when Cell 1 asks, and run all cells (about 15–20 minutes). Then run the cells in [`notebooks/supplementary/`](notebooks/supplementary/) in the same session.
+
+**Locally.**
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -65,9 +115,9 @@ pip install -r requirements.txt
 python scripts/run_local.py --data path/to/physionet2019 --quiet
 ```
 
-## Using the saved models
+### Use the fitted models
 
-`models/` holds the six fitted models (three model types × two training hospitals) and `model_card.json`. The card gives each model's features, training set and external AUROC.
+[`models/`](models/) holds six fitted models (three model types × two training hospitals) and a [model card](models/model_card.json) listing each model's features, training set and external AUROC.
 
 ```python
 import joblib
@@ -75,37 +125,36 @@ m = joblib.load("models/gradient_boosting_trained_on_A.joblib")
 risk = m.predict_proba(X[features])[:, 1]   # features: see model_card.json
 ```
 
-Some important conditions:
+> [!WARNING]
+> These are research artefacts, not clinical tools. Load them with the scikit-learn version named in the model card, and recalibrate on local patients before any use.
 
-- Load the models with the scikit-learn version named in the card.
-- The files load with plain scikit-learn. No custom code is needed.
-- The models are as trained: recalibrate on local patients before use.
-- They are research artefacts, not clinical tools.
+## Repository map
+
+| Path | Contents |
+|---|---|
+| [`notebooks/aki_icu_transport.ipynb`](notebooks/aki_icu_transport.ipynb) | Full analysis, Cells 1–27 |
+| [`notebooks/supplementary/`](notebooks/supplementary/) | Cells 28–30: spline logistic regression, stability rules, net benefit by threshold, stage ≥2 AKI |
+| [`scripts/run_local.py`](scripts/run_local.py) | Runs the notebook outside Colab |
+| [`PROTOCOL.md`](PROTOCOL.md) | Analysis plan written before modelling, and every deviation from it |
+| [`AUDIT.md`](AUDIT.md) | Self-audit of the pipeline and sensitivity analyses |
+| [`models/`](models/) | Fitted models and model card |
+| [`results/tables/`](results/tables/) | All result tables (CSV) |
+| [`results/figures/`](results/figures/) | All figures (PNG) |
 
 ## Limitations
 
-- Creatinine-only AKI definition. Baseline creatinine comes from ICU values only.
-- 22% of records start after ICU hour 1, so "hour 12" is hour 12 of the record.
-- Patients with no creatinine test in hours 13 to 36 count as "no AKI". A sensitivity analysis restricted to tested patients does not change the conclusion.
-- Two hospitals from one country. The data carry no dates, so collection years and temporal drift cannot be assessed.
-- The analysis plan was written before modelling but **not registered**. See [PROTOCOL.md](PROTOCOL.md) for the plan and every deviation from it.
-
-## Repository
-
-| Path | What |
-|---|---|
-| `notebooks/aki_icu_transport.ipynb` | the full analysis, Cells 1 to 27 |
-| `notebooks/supplementary/` | Cells 28 to 30: run after Cell 27 in the same session |
-| `scripts/run_local.py` | runs the notebook outside Colab |
-| `PROTOCOL.md` | analysis plan and deviations |
-| `AUDIT.md` | self-audit of the pipeline and sensitivity analyses |
-| `models/` | fitted models and model card |
-| `results/` | final tables and figures |
+- AKI is defined by creatinine only. Urine output and dialysis data are not available, and baseline creatinine comes from ICU values.
+- 22% of records start after ICU hour 1, so "hour 12" means hour 12 of the record.
+- Patients with no creatinine test in hours 13–36 count as "no AKI". Restricting to tested patients does not change the conclusion.
+- Two hospital systems from one country, with no dates, so temporal drift cannot be assessed.
+- The analysis plan was written before modelling but **not registered**. [`PROTOCOL.md`](PROTOCOL.md) lists every deviation.
 
 ## Citation
 
-If you use this code, please cite the paper above and the data source: Reyna MA, et al. Early prediction of sepsis from clinical data: the PhysioNet/Computing in Cardiology Challenge 2019. *Crit Care Med.* 2020;48(2):210–217.
+If you use this code, please cite the paper above (see [`CITATION.cff`](CITATION.cff)) and the data source:
 
-## Licence
+> Reyna MA, Josef CS, Jeter R, et al. Early prediction of sepsis from clinical data: the PhysioNet/Computing in Cardiology Challenge 2019. *Crit Care Med.* 2020;48(2):210–217.
 
-Code: MIT (see `LICENSE`). Data: see the PhysioNet project page for its licence.
+## License
+
+Code: [MIT](LICENSE). Data: see the [PhysioNet project page](https://physionet.org/content/challenge-2019/1.0.0/) for its licence.

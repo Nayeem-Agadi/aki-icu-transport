@@ -12,7 +12,7 @@
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
 *Transportability of machine-learning models for acute kidney injury in the intensive care unit: a two-way external validation and local recalibration study.*<br>
-Nayeem Agadi · manuscript in preparation, 2026
+Nayeem Agadi, 2026
 
 </div>
 

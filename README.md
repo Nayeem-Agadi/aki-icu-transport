@@ -5,10 +5,10 @@
 **Two-way external validation and local recalibration of machine-learning models for acute kidney injury in intensive care**
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
-[![SHAP](https://img.shields.io/badge/SHAP-0.54-8A2BE2)](https://github.com/shap/shap)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?logo=scikitlearn&logoColor=white&style=flat)](https://scikit-learn.org/)
+[![SHAP](https://img.shields.io/badge/SHAP-0.54-8A2BE2?style=flat)](https://github.com/shap/shap)
 [![Reporting: TRIPOD+AI](https://img.shields.io/badge/reporting-TRIPOD%2BAI-2E7D32)](https://www.tripod-statement.org/)
-[![Data: PhysioNet](https://img.shields.io/badge/data-PhysioNet%202019-0B4F6C)](https://physionet.org/content/challenge-2019/1.0.0/)
+[![Data: PhysioNet](https://img.shields.io/badge/data-PhysioNet%202019-0B4F6C?style=flat)](https://physionet.org/content/challenge-2019/1.0.0/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 *Transportability of machine-learning models for acute kidney injury in the intensive care unit: a two-way external validation and local recalibration study.*<br>

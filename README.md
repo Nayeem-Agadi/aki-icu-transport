@@ -11,8 +11,12 @@
 [![Data: PhysioNet](docs/badges/data.svg)](https://physionet.org/content/challenge-2019/1.0.0/)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
-*Transportability of machine-learning models for acute kidney injury in the intensive care unit: a two-way external validation and local recalibration study.*<br>
+*Transportability and local recalibration of an intensive care unit acute kidney injury prediction model: a two-way external validation study.*<br>
 Nayeem Agadi, 2026
+
+<a href="https://nayeem-agadi.github.io/paper/"><img src="docs/badges/paper.svg" alt="Read the research paper"></a>
+
+[Read online](https://nayeem-agadi.github.io/paper/) · [Download PDF](paper/Agadi_2026_AKI_transportability.pdf)
 
 </div>
 

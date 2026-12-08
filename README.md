@@ -20,7 +20,7 @@ Nayeem Agadi, 2026
 
 ## TL;DR
 
-> A model trained in one hospital **ranks patients well** in another hospital, but its **risk numbers are wrong** there: too high in one direction, too low in the other. Fixing them with local data takes **about 1,000 to 2,000 local patients**, far more than the few hundred often used.
+> A model trained in one hospital **ranks patients well** in another hospital, but its **risk numbers are wrong** there: too high in one direction, too low in the other. Most of that error is a difference in AKI rates between the hospitals, so **aligning the model to local incidence fixes most of it**. A precise full recalibration needed **more than 2,000 local patients**, far more than the few hundred often used.
 
 <p align="center">
   <img src="docs/figures/c18_calibration.png" width="820" alt="Calibration curves of the gradient boosting model in the receiving hospital, as trained and after local recalibration, for both directions of transfer.">
@@ -40,7 +40,7 @@ This study answers both, in both directions, on open data that anyone can downlo
 
 ```mermaid
 flowchart LR
-    A["PhysioNet/CinC 2019<br/>2 US hospital systems<br/>40,336 ICU stays"] --> B["Eligible adults<br/>ICU > 12 h, no AKI by hour 12<br/>n = 24,648"]
+    A["PhysioNet/CinC 2019<br/>2 US hospital systems<br/>40,314 adult ICU stays"] --> B["Eligible adults<br/>ICU > 12 h, no AKI by hour 12<br/>n = 24,648"]
     B --> C["Features from<br/>ICU hours 1–12<br/>vitals, labs, test flags"]
     C --> D["Train in hospital A"]
     C --> E["Train in hospital B"]
@@ -50,7 +50,7 @@ flowchart LR
     G --> H
 ```
 
-<p align="center"><img src="docs/figures/c9_cohort_flow.png" width="820" alt="Study design and participant flow from 40,336 ICU stays to 24,648 eligible patients."></p>
+<p align="center"><img src="docs/figures/c9_cohort_flow.png" width="820" alt="Study design and participant flow from 40,314 adult ICU stays to 24,648 eligible patients."></p>
 
 | | |
 |---|---|
@@ -74,9 +74,10 @@ flowchart LR
 
 1. **Discrimination travels.** Gradient boosting beats creatinine alone in both directions. The margin is real but modest, and a spline logistic regression comes within 0.003 AUROC of it.
 2. **Calibration does not.** As trained, the model over-predicts risk in one hospital (observed/expected 0.76) and under-predicts in the other (1.39).
-3. **Recalibration needs more data than expected.** With 500 local patients, only 25–31% of recalibrations met a strict stability rule. Under a looser rule, 94–99% did with 2,000 patients.
-4. **Surgical ICU patients are a weak spot.** They have lower AUROC and under-predicted risk in both directions.
-5. **The result is robust.** The gain over creatinine holds in four sensitivity analyses, and the same calibration pattern appears for stage ≥2 AKI (AUROC 0.885 and 0.884).
+3. **Most of the miscalibration is a base-rate difference.** Shifting the intercept to local AKI incidence recovers almost all of the Brier-score gain of full recalibration (0.0771 vs 0.0768 for A → B; 0.1035 vs 0.1033 for B → A).
+4. **Precise recalibration needs more data than expected.** With 500 local patients only 25–31% of recalibrations met a strict stability rule, and 54–65% with 2,000. Estimating the slope to ±0.1 takes about 2,700–4,600 patients.
+5. **Surgical ICU patients are a weak spot.** They have lower AUROC and under-predicted risk in both directions.
+6. **The result is robust.** The gain over creatinine holds in four sensitivity analyses, and the same calibration pattern appears for stage ≥2 AKI (AUROC 0.885 and 0.884).
 
 <table>
 <tr>
@@ -95,7 +96,8 @@ flowchart LR
 ## What a hospital should take from this
 
 - **Expect to recalibrate.** A good AUROC from another hospital does not mean the risk numbers are right for your patients.
-- **Budget for 1,000 to 2,000 local patients** to update a model reliably, then keep monitoring calibration after go-live.
+- **Start with local incidence.** Aligning the model's average risk with your AKI rate fixes most of the miscalibration.
+- **Treat small-sample updates as provisional.** A precise full recalibration needed more than 2,000 local patients; keep monitoring calibration after go-live.
 - **Check subgroups.** Surgical ICU patients were consistently the hardest group here.
 
 ## Reproduce it

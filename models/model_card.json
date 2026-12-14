@@ -236,5 +236,71 @@
    ],
    "external_AUROC_in_A": 0.777
   }
- ]
+ ],
+ "h1_alert": {
+  "file": "h1_alert_A_to_B.joblib",
+  "what": "H1 alert bundle: gradient boosting trained on A, logistic recalibration and per-class (Mondrian) conformal thresholds fitted on 500 hospital-B patients",
+  "keys": [
+   "model",
+   "features",
+   "recal",
+   "q0",
+   "q1",
+   "alpha",
+   "threshold"
+  ],
+  "features": [
+   "HR_mean",
+   "HR_min",
+   "HR_max",
+   "O2Sat_mean",
+   "O2Sat_min",
+   "O2Sat_max",
+   "Temp_mean",
+   "Temp_min",
+   "Temp_max",
+   "SBP_mean",
+   "SBP_min",
+   "SBP_max",
+   "MAP_mean",
+   "MAP_min",
+   "MAP_max",
+   "Resp_mean",
+   "Resp_min",
+   "Resp_max",
+   "Creatinine_last",
+   "BUN_last",
+   "Potassium_last",
+   "Glucose_last",
+   "Phosphate_last",
+   "Magnesium_last",
+   "Hgb_last",
+   "Hct_last",
+   "WBC_last",
+   "Platelets_last",
+   "FiO2_last",
+   "cr_min",
+   "cr_max",
+   "cr_change",
+   "cr_n_tests",
+   "tested_Creatinine",
+   "tested_BUN",
+   "tested_Potassium",
+   "tested_Glucose",
+   "age",
+   "male",
+   "micu",
+   "sicu",
+   "hosp_adm_hours"
+  ],
+  "recalibration_intercept_slope": [
+   -0.5652,
+   0.9185
+  ],
+  "conformal_alpha": 0.1,
+  "decision": "clear if p <= q0 only; flag if 1-p <= q1 only; clinician review if both or neither",
+  "external_AUROC_in_B": 0.797,
+  "demo_patients": "h1_demo_patients_B.parquet: 300 hospital-B patients not used for fitting (PhysioNet 2019, CC BY 4.0)",
+  "use": "research only, not for clinical decisions"
+ }
 }

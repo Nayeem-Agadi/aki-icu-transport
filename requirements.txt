@@ -7,3 +7,5 @@ seaborn==0.13.2
 shap==0.54.1
 joblib==1.6.0
 openpyxl
+streamlit==1.68.0
+pyarrow==26.0.1

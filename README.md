@@ -97,12 +97,43 @@ flowchart LR
 </tr>
 </table>
 
+## Part 2: making the alert trustworthy at a new hospital
+
+A good model is not yet a safe alert. Part 2 takes the same gradient boosting model, unchanged, and asks what a hospital would need before switching it on: honest uncertainty, stable recalibration from few local patients, fair performance across groups, and a way to find blind spots. Full write-up, model card and audit table: [`H1_TRUSTWORTHY_ALERT.md`](H1_TRUSTWORTHY_ALERT.md).
+
+| Question | Method | Finding (A → B / B → A) |
+|---|---|---|
+| **Does a 90% uncertainty guarantee hold for AKI patients?** | Conformal prediction sets, 500 local patients | Plain sets cover only 26% / 31% of AKI patients. Per-class (Mondrian) sets fix it: 91.7% / 90.8% |
+| **Can recalibration be stable with few local patients?** | Bayesian logistic recalibration, prior centred on no change | Slope range at n = 50: 0.73–1.16 vs 0.09–2.69 for a plain refit (A → B); 0.89–1.37 vs 0.45–4.61 (B → A) |
+| **How often can the alert decide on its own?** | Clear / flag / clinician review from the conformal sets | About half of patients go to clinician review (49% / 53%). Cleared patients have 2.3% / 4.1% AKI |
+| **Does internal validation over-promise?** | Bootstrap optimism correction | AUROC 0.842 / 0.840 at the training hospital vs 0.797 / 0.777 at the other |
+| **Who gets worse alerts?** | Sensitivity and PPV gaps at 20% risk, 1,000 bootstraps | Patients aged 75+ in both directions: sensitivity −0.108 (−0.176 to −0.040) / −0.059 (−0.107 to −0.008) |
+| **Are there hidden blind spots?** | Depth-3 tree on calibration error, found on one half and confirmed on the other | Surgical ICU, creatinine tested, MAP ≤ 76.6 (B → A): observed AKI 28.5% vs predicted 16.1% |
+| **Can we count AKI cases without labelling everyone?** | Prediction-powered inference | Valid intervals (93–96% coverage) with 13–15% fewer labelled patients |
+
+<table>
+<tr>
+<td colspan="2"><img src="docs/figures/h1_fig1_conformal.png" alt="Coverage of AKI patients by conformal prediction sets against the number of local calibration patients."><br><sub><b>Uncertainty that holds for AKI patients.</b> Plain conformal sets miss most AKI patients; per-class (Mondrian) sets meet the 90% target at every sample size tested.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/figures/h1_fig2_bayes.png" alt="Calibration slope after plain and Bayesian recalibration by number of local patients."><br><sub><b>Stable recalibration.</b> A sceptical prior keeps the calibration slope near 1 with 50 to 200 local patients. Grey: plain refit.</sub></td>
+<td width="50%"><img src="docs/figures/h1_fig3_fairness.png" alt="Sensitivity gap by age, sex and ICU type for both directions."><br><sub><b>Who the alert misses.</b> Sensitivity gap at 20% risk, group minus everyone else, with 95% CI.</sub></td>
+</tr>
+</table>
+
+**Try the alert.** [`app/h1_app.py`](app/h1_app.py) is a Streamlit demo: pick a hospital-B patient and see the recalibrated risk, the decision (clear, flag or clinician review) and the SHAP drivers. It uses the bundle in [`models/h1_alert_A_to_B.joblib`](models/h1_alert_A_to_B.joblib) and 300 hospital-B patients never used for fitting.
+
+```bash
+streamlit run app/h1_app.py
+```
+
 ## What a hospital should take from this
 
 - **Expect to recalibrate.** A good AUROC from another hospital does not mean the risk numbers are right for your patients.
 - **Start with local incidence.** Aligning the model's average risk with your AKI rate fixes most of the miscalibration.
 - **Treat small-sample updates as provisional.** A precise full recalibration needed more than 2,000 local patients; keep monitoring calibration after go-live.
-- **Check subgroups.** Surgical ICU patients were consistently the hardest group here.
+- **Check subgroups.** Surgical ICU patients were consistently the hardest group here, and patients aged 75+ got fewer correct alerts.
+- **Let the alert say "not sure".** With a 90% guarantee for AKI patients, about half of patients still need a clinician's judgement.
 
 ## Reproduce it
 
@@ -119,6 +150,12 @@ The data are open (no credentialing) but are **not** stored in this repository.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/run_local.py --data path/to/physionet2019 --quiet
+```
+
+**Part 2.** Put the data in `data/raw/physionet2019/`, then run the four scripts in order. The first rebuilds the exact feature table from the notebook's own cells.
+
+```bash
+for s in scripts/h1/h1_0*.py; do python "$s"; done
 ```
 
 ### Use the fitted models
@@ -143,9 +180,12 @@ risk = m.predict_proba(X[features])[:, 1]   # features: see model_card.json
 | [`scripts/run_local.py`](scripts/run_local.py) | Runs the notebook outside Colab |
 | [`PROTOCOL.md`](PROTOCOL.md) | Analysis plan written before modelling, and every deviation from it |
 | [`AUDIT.md`](AUDIT.md) | Self-audit of the pipeline and sensitivity analyses |
-| [`models/`](models/) | Fitted models and model card |
+| [`models/`](models/) | Fitted models, Part 2 alert bundle, demo patients and model card |
 | [`results/tables/`](results/tables/) | All result tables (CSV) |
 | [`results/figures/`](results/figures/) | All figures (PNG) |
+| [`H1_TRUSTWORTHY_ALERT.md`](H1_TRUSTWORTHY_ALERT.md) | Part 2 write-up, model card and algorithmic audit |
+| [`scripts/h1/`](scripts/h1/) | Part 2 analysis: conformal sets, Bayesian recalibration, deferral, fairness, hidden slices, prediction-powered inference |
+| [`app/h1_app.py`](app/h1_app.py) | Streamlit demo of the Part 2 alert |
 
 ## Limitations
 

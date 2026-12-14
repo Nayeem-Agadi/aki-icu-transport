@@ -33,16 +33,16 @@ item,section,topic,asks (paraphrased),status,where / to do
 17,Methods,Ethical approval,"Ethics body, consent or waiver",write,Reyna 2020: collected with IRB approval and de-identified; public CC BY 4.0; no new approval needed
 18a,Open science,Funding,Funding and funder role,write,None
 18b,Open science,Conflicts of interest,Declare conflicts,write,None
-18c,Open science,Protocol,"Where protocol is, or none",gap,Plan exists but is not public: post it with its date; disclose rule change (audit 9)
+18c,Open science,Protocol,"Where protocol is, or none",done,"PROTOCOL.md in this repository (written before modelling, not registered; deviations listed)"
 18d,Open science,Registration,Registration or not registered,write,Not registered; say so
 18e,Open science,Data sharing,Data availability,write,"PhysioNet/CinC 2019, open access"
-18f,Open science,Code sharing,Code availability,gap,Set up the GitHub repo and link it
+18f,Open science,Code sharing,Code availability,done,https://github.com/Nayeem-Agadi/aki-icu-transport
 19,PPI,Patient and public involvement,PPI or state none,write,None; say so
 20a,Results,Participants,"Participant flow, outcome counts",done,Cell 9 counts; draw a flow diagram for the paper
 20b,Results,Participants,Characteristics by setting,done,Table 1 (this cell)
 20c,Results,Participants,Compare predictors and outcome with development data,done,Table 1 SMD column (this cell)
 21,Results,Model development,Participants and events per analysis,done,Tables 1-5 report n and AKI for each analysis
-22,Results,Model specification,"Full model (formula, code or API)",gap,GBM has no formula: share code plus the saved model files
+22,Results,Model specification,"Full model (formula, code or API)",done,"models/ (six fitted models, H1 alert bundle) and model_card.json"
 23a,Results,Model performance,"Performance with CIs, incl. subgroups",done,"Table 2 (Cell 24), Table 5 (Cell 23)"
 23b,Results,Model performance,Heterogeneity across clusters,done,Table 2: both directions side by side
 24,Results,Model updating,Results of updating,done,"Cell 18, Table 4 (Cell 21)"

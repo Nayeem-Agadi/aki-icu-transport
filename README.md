@@ -11,7 +11,7 @@
 [![Data: PhysioNet](docs/badges/data.svg)](https://physionet.org/content/challenge-2019/1.0.0/)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
-*Transportability and local recalibration of an intensive care unit acute kidney injury prediction model: a two-way external validation study.*<br>
+*Transportability, local recalibration and deployment safeguards for an intensive care unit acute kidney injury prediction model: a two-way external validation study.*<br>
 Nayeem Agadi, 2026
 
 <a href="https://nayeem-agadi.github.io/paper/"><img src="docs/badges/paper.svg" alt="Read the research paper"></a>

@@ -7,4 +7,4 @@ authors:
 license: MIT
 repository-code: "https://github.com/Nayeem-Agadi/aki-icu-transport"
 date-released: 2026-12-06
-keywords: [acute kidney injury, intensive care, external validation, calibration, clinical prediction model]
+keywords: [acute kidney injury, intensive care, external validation, calibration, clinical prediction model, conformal prediction]
